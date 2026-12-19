@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>DevFlow - DFD 本地预览</title>
+<script src="../../lib/mermaid.min.js"></script>
+<style>body{font-family:'Microsoft YaHei',sans-serif;margin:24px;}</style>
+</head>
+<body>
+<h2>DevFlow · DFD 本地预览（Mermaid）</h2>
+<pre class="mermaid">
+flowchart LR
+A[采购部] --&gt;|输入订货报表需求| B[订货报表生成系统]
+A --&gt;|输入入库事务| C[入库事务处理系统]
+A --&gt;|输入出库事务| D[出库事务处理系统]
+C --&gt;|更新库存量| E[库存管理系统]
+D --&gt;|更新库存量| E
+E --&gt;|库存量低于临界值| F[自动订货系统]
+F --&gt;|生成订货请求| A
+</pre>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'default' });</script>
+</body>
+</html>

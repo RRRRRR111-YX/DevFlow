@@ -3,9 +3,8 @@ package devflow;
 /**
  * DevFlow CLI 入口 —— AI 软件工程助手
  *
- * 当前版本（阶段0）：仅提供 hello 命令验证 GLM API 连通性。
+ * 当前版本：hello（连通性验证）、analyze（需求 → 设计文档）。
  * 后续版本计划：
- *   analyze &lt;需求文本&gt;   需求描述 → 功能清单 + DFD(Mermaid) + UML(PlantUML) + 建表 DDL
  *   gentest &lt;Java文件&gt;   Agent 生成 JUnit 测试 → 编译运行 → 失败回喂修复的闭环
  */
 public class Main {
@@ -19,6 +18,18 @@ public class Main {
         switch (cmd) {
             case "hello":
                 runHello();
+                break;
+            case "analyze":
+                if (args.length < 2) {
+                    System.err.println("用法: analyze <需求文本文件> [输出目录名]");
+                    System.exit(1);
+                }
+                try {
+                    new Analyzer().run(args[1], args.length > 2 ? args[2] : null);
+                } catch (Exception e) {
+                    System.err.println("[错误] " + e.getMessage());
+                    System.exit(1);
+                }
                 break;
             default:
                 System.err.println("未知命令: " + cmd);
@@ -51,8 +62,8 @@ public class Main {
         System.out.println("用法: java -cp out;lib/gson-2.10.1.jar devflow.Main <命令>");
         System.out.println();
         System.out.println("命令:");
-        System.out.println("  hello     验证 GLM API 连通性（阶段0）");
-        System.out.println("  analyze   需求描述 → 设计文档（开发中）");
-        System.out.println("  gentest   Java 类 → JUnit 测试闭环（开发中）");
+        System.out.println("  hello                       验证 GLM API 连通性（阶段0）");
+        System.out.println("  analyze <需求文件> [目录名]  需求 → 功能清单+DFD+用例图+类图+DDL（阶段1）");
+        System.out.println("  gentest <Java文件>          Java 类 → JUnit 测试闭环（开发中）");
     }
 }

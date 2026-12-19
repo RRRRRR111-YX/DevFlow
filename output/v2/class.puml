@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+class 零件 {
+  +编号: String
+  +名称: String
+  +数量: Integer
+  +价格: Double
+  +供应者: String
+}
+class 订货报表 {
+  +报表编号: String
+  +生成日期: Date
+  +零件列表: List<零件>
+}
+class 入库事务 {
+  +事务编号: String
+  +零件: 零件
+  +数量: Integer
+  +价格: Double
+  +日期: Date
+}
+class 出库事务 {
+  +事务编号: String
+  +零件: 零件
+  +数量: Integer
+  +日期: Date
+}
+class 库存管理系统 {
+  +库存临界值: Integer
+}
+class 自动订货系统 {
+  +生成订货请求: 订货报表
+}
+@enduml

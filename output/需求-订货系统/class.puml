@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+class 零件 {
+    +编号 VARCHAR(20)
+    +名称 VARCHAR(100)
+    +数量 INT
+    +价格 DECIMAL(10, 2)
+    +供应者 VARCHAR(100)
+}
+class 库存 {
+    +id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY
+    +零件编号 VARCHAR(20) UNIQUE KEY
+    +库存量 INT
+    +临界值 INT
+}
+class 订货报表 {
+    +id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY
+    +生成日期 DATE
+    +零件编号 VARCHAR(20)
+    +名称 VARCHAR(100)
+    +数量 INT
+    +价格 DECIMAL(10, 2)
+    +供应者 VARCHAR(100)
+}
+@enduml

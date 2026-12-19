@@ -1,0 +1,14 @@
+@startuml
+left to right direction
+actor 采购部 as Customer
+usecase 生成订货报表
+usecase 输入零件入库事务
+usecase 输入零件出库事务
+usecase 监控零件库存量
+usecase 自动订货
+Customer --> 生成订货报表
+Customer --> 输入零件入库事务
+Customer --> 输入零件出库事务
+生成订货报表 ..> 监控零件库存量
+监控零件库存量 ..> 自动订货
+@enduml
