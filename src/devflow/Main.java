@@ -3,9 +3,7 @@ package devflow;
 /**
  * DevFlow CLI 入口 —— AI 软件工程助手
  *
- * 当前版本：hello（连通性验证）、analyze（需求 → 设计文档）。
- * 后续版本计划：
- *   gentest &lt;Java文件&gt;   Agent 生成 JUnit 测试 → 编译运行 → 失败回喂修复的闭环
+ * 当前版本：hello（连通性验证）、analyze（需求 → 设计文档）、gentest（JUnit 测试闭环）。
  */
 public class Main {
 
@@ -26,6 +24,18 @@ public class Main {
                 }
                 try {
                     new Analyzer().run(args[1], args.length > 2 ? args[2] : null);
+                } catch (Exception e) {
+                    System.err.println("[错误] " + e.getMessage());
+                    System.exit(1);
+                }
+                break;
+            case "gentest":
+                if (args.length < 2) {
+                    System.err.println("用法: gentest <Java源文件>");
+                    System.exit(1);
+                }
+                try {
+                    new GenTester().run(args[1]);
                 } catch (Exception e) {
                     System.err.println("[错误] " + e.getMessage());
                     System.exit(1);
@@ -64,6 +74,6 @@ public class Main {
         System.out.println("命令:");
         System.out.println("  hello                       验证 GLM API 连通性（阶段0）");
         System.out.println("  analyze <需求文件> [目录名]  需求 → 功能清单+DFD+用例图+类图+DDL（阶段1）");
-        System.out.println("  gentest <Java文件>          Java 类 → JUnit 测试闭环（开发中）");
+        System.out.println("  gentest <Java文件>          Java 类 → JUnit 测试生成-运行-修复闭环（阶段2）");
     }
 }
