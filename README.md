@@ -10,6 +10,23 @@
 | `analyze <需求文本>` | 需求描述 → 功能清单 + DFD(Mermaid) + 用例图/类图(PlantUML) + 建表 DDL | ✅ 已实现 |
 | `gentest <Java文件>` | Agent 生成 JUnit 测试 → 编译运行 → 失败回喂修复闭环 | ✅ 已实现 |
 
+## 效果展示（实测）
+
+**analyze：业务需求自动生成的顶层数据流图**
+（输入 `demo/需求-订货系统.txt`，v2 提示词规则，Mermaid 本地渲染，全程无人工修改）
+
+![analyze 自动生成的订货系统 DFD](docs/dfd-v2.png)
+
+**gentest：AI 测试闭环实测**
+（输入 `demo/Calculator.java`——内置一处故意保留的实现错误 `substract` 方法写成 `result - 1`）
+
+| 轮次 | 动作 | 运行结果 |
+|------|------|----------|
+| 第1轮 | AI 生成 7 个 JUnit 测试并自动运行 | Tests run: 7, Failures: 2 |
+| 第2轮 | 失败输出回喂 AI，修复被测类 `substract` 的实现 bug | OK (7 tests) 全绿 |
+
+完整闭环报告见 `work/Calculator/report.md`。
+
 ## 目录结构
 
 ```
