@@ -26,7 +26,7 @@
 | 第1轮 | AI 生成 7 个 JUnit 测试并自动运行 | Tests run: 7, Failures: 2 |
 | 第2轮 | 失败输出回喂 AI，修复被测类 `substract` 的实现 bug | OK (7 tests) 全绿 |
 
-完整闭环报告见 `work/Calculator/report.md`。
+完整闭环报告见 [docs/gentest-report.md](docs/gentest-report.md)（全绿运行的留档副本；`work/` 为运行产物目录，不纳入版本库）。
 
 ## 人机分工（AI 生成 + 工具裁决 + 人工校验）
 
@@ -103,6 +103,7 @@ DevFlow/
   2. 被测类在默认包时模型随机添加 package 声明 → 工程侧强制归一化 package
   3. AI 失败归因错误（测试准备数据用 multiply 从 0 构造非零值，AI 却反复修改被测类）→ 提示词引入"逐行手算推演"归因法
 - 已知局限：glm-4-flash 偶发"迁就式修复"（把断言期望值改成凑绿的低价值断言，而非修正测试准备数据），归因表述与实际动作偶有出入；后续可引入断言弱化检测或换用更高档模型对比
+- **非确定性实测**：同一 demo 多次运行结果不同——一次 2 轮全绿，另一次 AI 将 squareRoot 从用参数 n 改为用 result（归因错误引入新 bug）导致 4 轮失败；运行产物（work/、output/web-*）因此不纳入版本库，最佳运行留档固化于 docs/gentest-report.md，进一步佐证人工校验环节不可替代
 - 工程保护：编译/运行限时（60s/120s）防死循环；每次闭环产出报告 `work/<类名>/report.md`
 
 ### 阶段1（2026-12-19）

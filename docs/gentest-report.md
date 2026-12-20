@@ -1,4 +1,4 @@
-# gentest 测试闭环报告
+﻿# gentest 测试闭环报告
 
 - 目标类：Calculator.java
 - 测试类：CalculatorTest
