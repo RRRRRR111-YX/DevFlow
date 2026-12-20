@@ -41,6 +41,19 @@ public class Main {
                     System.exit(1);
                 }
                 break;
+            case "serve":
+                int port = 8080;
+                if (args.length > 1) {
+                    try { port = Integer.parseInt(args[1]); }
+                    catch (NumberFormatException nfe) { port = 8080; }
+                }
+                try {
+                    new WebServer().run(port);
+                } catch (Exception e) {
+                    System.err.println("[错误] " + e.getMessage());
+                    System.exit(1);
+                }
+                break;
             default:
                 System.err.println("未知命令: " + cmd);
                 System.out.println();
@@ -75,5 +88,6 @@ public class Main {
         System.out.println("  hello                       验证 GLM API 连通性（阶段0）");
         System.out.println("  analyze <需求文件> [目录名]  需求 → 功能清单+DFD+用例图+类图+DDL（阶段1）");
         System.out.println("  gentest <Java文件>          Java 类 → JUnit 测试生成-运行-修复闭环（阶段2）");
+        System.out.println("  serve [端口]                启动 Web 界面（默认 8080，阶段3）");
     }
 }

@@ -9,6 +9,7 @@
 | `hello` | 验证 GLM API 连通性 | ✅ 已实现 |
 | `analyze <需求文本>` | 需求描述 → 功能清单 + DFD(Mermaid) + 用例图/类图(PlantUML) + 建表 DDL | ✅ 已实现 |
 | `gentest <Java文件>` | Agent 生成 JUnit 测试 → 编译运行 → 失败回喂修复闭环 | ✅ 已实现 |
+| `serve [端口]` | Web 界面壳（浏览器操作 analyze / gentest，默认 8080） | ✅ 已实现 |
 
 ## 效果展示（实测）
 
@@ -26,6 +27,17 @@
 | 第2轮 | 失败输出回喂 AI，修复被测类 `substract` 的实现 bug | OK (7 tests) 全绿 |
 
 完整闭环报告见 `work/Calculator/report.md`。
+
+## 人机分工（AI 生成 + 工具裁决 + 人工校验）
+
+| 环节 | AI（Agent）负责 | 本地工具负责（客观裁决） | 人工负责 |
+|------|----------------|------------------------|---------|
+| 提示词规则库 | 按规则产出内容 | —— | 从课程实验总结建模/测试规范，撰写并迭代 prompt |
+| analyze | 生成功能清单 / DFD / UML / DDL | Mermaid、PlantUML 本地渲染（语法对错立见） | 审查建模合规性（外部实体完整性、主键规范等），发现缺陷后修订提示词（v1→v2 迭代） |
+| gentest | 生成测试类、按失败输出归因修复 | javac 编译 + JUnitCore 运行（通过/失败是客观事实） | 设计闭环流程与修复约束，审查最终代码与闭环报告 |
+| 工程兜底 | —— | 围栏清洗、package 归一化、超时保护 | 在实测中发现模型输出污染问题并加固 |
+
+**原则：模型只产出候选结果，正确性永远由本地工具裁决，人负责规则设计与最终审查。**
 
 ## 目录结构
 
@@ -67,7 +79,20 @@ DevFlow/
    java -cp "out;lib/gson-2.10.1.jar" devflow.Main hello
    ```
 
+4. **Web 界面（可选）**：在项目根目录运行 `serve` 命令后，浏览器打开 http://localhost:8080
+
+   ```powershell
+   java -cp "out;lib/gson-2.10.1.jar" devflow.Main serve
+   ```
+
 ## 开发日志
+
+### 阶段3（2026-12-20）
+
+- 实现 `serve` 命令：Web 界面壳——浏览器中操作 analyze / gentest
+- 技术方案：JDK 内置 `com.sun.net.httpserver` + Gson，零新增依赖，仅监听 127.0.0.1；前端为单页 HTML（src/devflow/web/index.html），通过 /api/analyze、/api/gentest 复用 CLI 的 Analyzer / GenTester 全部核心逻辑
+- Web 版直接展示生成的设计文档内容与闭环报告，并提供 DFD 预览页链接
+- README 增加"人机分工"小节：AI 产出候选结果，本地工具客观裁决，人工负责规则设计与最终审查
 
 ### 阶段2（2026-12-19 ~ 12-20）
 

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>DevFlow - AI 软件工程助手</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", sans-serif; background: #f4f6f4; color: #1f2a24; }
+  header { background: #1b7a46; color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+  main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab { padding: 10px 22px; border: 1px solid #cfd8d0; border-radius: 8px 8px 0 0; background: #e9eeea; cursor: pointer; font-size: 14px; }
+  .tab.active { background: #fff; border-bottom-color: #fff; font-weight: bold; }
+  .panel { display: none; background: #fff; border: 1px solid #cfd8d0; border-radius: 0 8px 8px 8px; padding: 20px; }
+  .panel.active { display: block; }
+  label { display: block; font-size: 13px; color: #5a655e; margin: 12px 0 6px; }
+  textarea { width: 100%; height: 140px; padding: 10px; border: 1px solid #cfd8d0; border-radius: 8px; font-size: 14px; font-family: inherit; resize: vertical; }
+  input[type=text] { width: 100%; padding: 9px 12px; border: 1px solid #cfd8d0; border-radius: 8px; font-size: 14px; }
+  button { margin-top: 14px; background: #1b7a46; color: #fff; border: none; border-radius: 8px; padding: 11px 30px; font-size: 15px; cursor: pointer; }
+  button:disabled { background: #9ab8a5; cursor: wait; }
+  .tip { font-size: 12px; color: #8a948d; margin-top: 8px; }
+  #out { margin-top: 20px; }
+  .card { background: #fafbfa; border: 1px solid #e0e6e1; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; color: #1b7a46; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-all; font-size: 12.5px; line-height: 1.6; background: #f0f4f1; padding: 10px; border-radius: 6px; overflow-x: auto; }
+  .err { color: #b03a2e; }
+  a.open { color: #1b7a46; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DevFlow · AI 软件工程助手</h1>
+  <p>需求 → 设计文档（analyze） · Java 类 → JUnit 测试闭环（gentest）—— 模型产出，工具裁决</p>
+</header>
+<main>
+  <div class="tabs">
+    <div class="tab active" data-tab="analyze">analyze · 需求生成设计文档</div>
+    <div class="tab" data-tab="gentest">gentest · 测试闭环</div>
+  </div>
+
+  <div class="panel active" id="p-analyze">
+    <label>业务需求描述</label>
+    <textarea id="req">某工厂采购部每天需要一张订货报表，订货的零件数据包括零件编号、名称、数量、价格、供应者等。零件的入库、出库事务通过计算机终端输入给订货系统；当某零件的库存量少于给定的库存临界值时，系统应该再次订货。</textarea>
+    <button id="btnAnalyze">开始分析（约 10~30 秒）</button>
+    <div class="tip">产出：功能清单 · DFD(Mermaid) · 用例图/类图(PlantUML) · 建表 DDL</div>
+  </div>
+
+  <div class="panel" id="p-gentest">
+    <label>被测 Java 文件（相对项目根路径）</label>
+    <input type="text" id="gtFile" value="demo/Calculator.java">
+    <button id="btnGentest">开始测试闭环（最多 4 轮）</button>
+    <div class="tip">闭环：AI 生成 JUnit4 测试 → javac 编译 → JUnitCore 运行 → 失败回喂 AI 修复 → 全绿</div>
+  </div>
+
+  <div id="out"></div>
+</main>
+<script>
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+    document.querySelectorAll('.panel').forEach(function(x){ x.classList.remove('active'); });
+    t.classList.add('active');
+    document.getElementById('p-' + t.dataset.tab).classList.add('active');
+  });
+});
+
+function show(html){ document.getElementById('out').innerHTML = html; }
+function card(title, pre){ return '<div class="card"><h3>' + title + '</h3><pre>' + pre + '</pre></div>'; }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+document.getElementById('btnAnalyze').addEventListener('click', function(){
+  var b = this; b.disabled = true;
+  show('<div class="card"><h3>正在调用 GLM 分析需求…</h3><pre>请稍候（通常 10~30 秒）</pre></div>');
+  fetch('/api/analyze', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({requirement: document.getElementById('req').value})})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (!d.ok) { show('<div class="card"><h3 class="err">失败</h3><pre class="err">' + esc(d.error) + '</pre></div>'); return; }
+    var html = '<div class="card"><h3>生成完成</h3><pre>' + esc(d.files) + '</pre><a class="open" href="/output/' +
+      d.outputDir.split('/').pop() + '/preview.html" target="_blank">查看 DFD 预览页 →</a></div>';
+    ['功能清单.md','dfd.mmd','usecase.puml','class.puml','schema.sql'].forEach(function(f){
+      if (d[f]) html += card(f, esc(d[f]));
+    });
+    show(html);
+  })
+  .catch(function(e){ show('<div class="card"><h3 class="err">请求异常</h3><pre class="err">' + esc(e) + '</pre></div>'); })
+  .finally(function(){ b.disabled = false; });
+});
+
+document.getElementById('btnGentest').addEventListener('click', function(){
+  var b = this; b.disabled = true;
+  show('<div class="card"><h3>测试闭环运行中…</h3><pre>生成 → 编译 → 运行 → 修复，每轮 10~40 秒</pre></div>');
+  fetch('/api/gentest', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({file: document.getElementById('gtFile').value})})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (!d.ok) { show('<div class="card"><h3 class="err">失败</h3><pre class="err">' + esc(d.error) + '</pre></div>'); return; }
+    show(card('闭环报告 work/Calculator/report.md', esc(d.report)));
+  })
+  .catch(function(e){ show('<div class="card"><h3 class="err">请求异常</h3><pre class="err">' + esc(e) + '</pre></div>'); })
+  .finally(function(){ b.disabled = false; });
+});
+</script>
+</body>
+</html>
